@@ -1,0 +1,25 @@
+# Mlinzi SOS gateway on Cloudflare Workers (free plan).
+# Secrets are NOT in this file. Set them with (you type the values):
+#   npx wrangler secret put AT_API_KEY        # Africa's Talking live API key
+#   npx wrangler secret put AT_USERNAME       # Africa's Talking app username
+#   npx wrangler secret put AT_WEBHOOK_TOKEN  # long random string for the delivery-report URL
+name = "mlinzi-sos"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT_ID = "mlinzi-sos-goma"
+AT_ENV = "live"          # "sandbox" only reaches the Africa's Talking simulator
+AT_SENDER_ID = ""        # leave empty until a sender ID is approved
+
+[[durable_objects.bindings]]
+name = "GATEWAY"
+class_name = "Gateway"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Gateway"]
+
+[observability]
+enabled = true

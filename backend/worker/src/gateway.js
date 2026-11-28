@@ -1,0 +1,56 @@
+// The SOS core, shared with the Firebase backend: ../functions/src is reused
+// unchanged (SOS processing, follow-ups, Africa's Talking client, message text,
+// phone formatting, delivery reports). Runs inside the Durable Object.
+import sosModule from '../../functions/src/sos.js';
+import updatesModule from '../../functions/src/updates.js';
+import atModule from '../../functions/src/at.js';
+import { withUser } from './sql_store.js';
+
+const { processSosAlert, sosStatus, applyDeliveryReport, SosError } = sosModule;
+const { processAlertUpdate } = updatesModule;
+const { AtClient, reportState } = atModule;
+
+export const CALLS = new Set(['sendSosAlert', 'sendAlertUpdate', 'sosStatus']);
+
+export function atConfigured(env) { return Boolean(env.AT_API_KEY && env.AT_USERNAME); }
+
+export function makeAt(env, fetchImpl) {
+  return new AtClient({
+    username: env.AT_USERNAME,
+    apiKey: env.AT_API_KEY,
+    env: env.AT_ENV === 'sandbox' ? 'sandbox' : 'live',
+    senderId: env.AT_SENDER_ID || '',
+    // Wrapped: Workers refuse fetch() called as a method of another object.
+    fetchImpl: fetchImpl || ((url, init) => fetch(url, init)),
+    timeoutMs: 15000,
+  });
+}
+
+/**
+ * One callable request, already authenticated. Errors are returned (not thrown)
+ * as { error: { code, message } } so they survive the Durable Object RPC boundary.
+ */
+export async function runCall(store, env, { name, uid, data, profile, contacts, now = Date.now(), fetchImpl }) {
+  try {
+    if (!CALLS.has(name)) throw new SosError('not_found', 'unknown_function');
+    if (name === 'sosStatus') {
+      return { result: await sosStatus({ store, uid, alertId: data && data.alertId }) };
+    }
+    const cancelOnly = name === 'sendSosAlert' && data && data.cancel === true;
+    if (!cancelOnly && !atConfigured(env)) throw new SosError('unavailable', 'gateway_not_configured');
+    const s = withUser(store, uid, profile || {}, contacts || []);
+    const at = cancelOnly ? null : makeAt(env, fetchImpl);
+    const result = name === 'sendSosAlert'
+      ? await processSosAlert({ store: s, at, uid, input: data, now })
+      : await processAlertUpdate({ store: s, at, uid, input: data, now });
+    return { result };
+  } catch (error) {
+    if (error instanceof SosError) return { error: { code: error.code, message: error.message } };
+    return { error: { code: 'internal', message: 'gateway_failure' }, detail: String(error && error.message).slice(0, 200) };
+  }
+}
+
+/** An Africa's Talking delivery report (already token-checked). */
+export async function runReport(store, report, now = Date.now()) {
+  return applyDeliveryReport({ store, report, reportState, now });
+}

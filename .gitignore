@@ -50,3 +50,24 @@ app.*.map.json
 # JS companion server
 server/node_modules/
 server/data/
+
+# Mlinzi: local-only files (never commit)
+_backups/
+Claude outputs/
+done/
+tools/vscode/logs/
+tools/claude/
+/logs/
+# Coursework documents (large; kept out of the public repository)
+docs/system_analysis/
+**/node_modules/
+**/.wrangler/
+**/.dev.vars
+**/.dev.vars.*
+!**/.dev.vars.example
+**/.secret.local
+backend/functions/.env.*
+!backend/functions/.env.example
+!backend/functions/.env.*.example
+# Firebase Android config: download it from the Firebase console
+android/app/google-services.json

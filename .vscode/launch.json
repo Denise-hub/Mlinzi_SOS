@@ -1,0 +1,55 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Mlinzi SOS (debug, Cloudflare gateway)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "emulator-5554",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define-from-file=config/gateway.json"
+      ]
+    },
+    {
+      "name": "Mlinzi SOS (debug, Pixel_7)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "emulator-5554",
+      "flutterMode": "debug"
+    },
+    {
+      "name": "Mlinzi SOS (debug, Africa's Talking gateway ON)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "emulator-5554",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define=MLINZI_GATEWAY=on"
+      ]
+    },
+    {
+      "name": "Mlinzi SOS (profile, Pixel_7)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "emulator-5554",
+      "flutterMode": "profile"
+    },
+    {
+      "name": "Mlinzi SOS (debug, gateway via local Firebase emulator)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "emulator-5554",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define=MLINZI_GATEWAY=on",
+        "--dart-define=MLINZI_FUNCTIONS_EMULATOR=10.0.2.2:5001"
+      ]
+    }
+  ]
+}

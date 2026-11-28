@@ -1,0 +1,29 @@
+{
+  "dart.flutterSdkPath": "C:\\Users\\user\\flutter",
+  "dart.flutterHotReloadOnSave": "all",
+  "dart.flutterCustomEmulators": [
+    {
+      "id": "Pixel_7_angle",
+      "name": "Pixel_7 (ANGLE / DirectX)",
+      "executable": "C:\\Users\\user\\AppData\\Local\\Android\\Sdk\\emulator\\emulator.exe",
+      "args": [
+        "-avd",
+        "Pixel_7",
+        "-gpu",
+        "angle_indirect",
+        "-no-snapshot-load",
+        "-no-boot-anim"
+      ],
+      "env": {
+        "ANDROID_AVD_HOME": "C:\\Users\\user\\.android\\avd"
+      }
+    }
+  ],
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "terminal.integrated.env.windows": {
+    "ANDROID_AVD_HOME": "C:\\Users\\user\\.android\\avd"
+  },
+  "dart.env": {
+    "ANDROID_AVD_HOME": "C:\\Users\\user\\.android\\avd"
+  }
+}

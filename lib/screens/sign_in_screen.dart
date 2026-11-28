@@ -3,8 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../state/mock_session.dart';
 import '../theme/app_theme.dart';
-import '../widgets/brand.dart';
+import '../widgets/auth_layout.dart';
 import '../widgets/components.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -18,6 +19,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _hide = true;
+  bool _busy = false;
   String? _emailError;
   String? _passwordError;
   String? _formError;
@@ -29,51 +31,69 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_busy) return;
     final t = context.read<MockSession>().t;
+    final emailError = _email.text.trim().isEmpty
+        ? t.requiredField
+        : (!_email.text.contains('@') ? t.invalidEmail : null);
+    final passwordError = _password.text.length < 6 ? t.shortPassword : null;
     setState(() {
-      _emailError = _email.text.trim().isEmpty
-          ? t.requiredField
-          : (!_email.text.contains('@') ? t.invalidEmail : null);
-      _passwordError =
-          _password.text.length < 6 ? t.shortPassword : null;
+      _emailError = emailError;
+      _passwordError = passwordError;
       _formError = null;
     });
-    if (_emailError != null || _passwordError != null) {
-      setState(() => _formError = t.mockError);
-      return;
-    }
-    final ok = context.read<MockSession>().signIn(
+    if (emailError != null || passwordError != null) return;
+    setState(() => _busy = true);
+    final error = await context.read<MockSession>().signIn(
           email: _email.text,
           password: _password.text,
         );
-    if (!ok) setState(() => _formError = t.mockError);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (error != null) {
+      setState(() => _formError = error);
+      return;
+    }
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final t = context.watch<MockSession>().t;
-    return Scaffold(
-      appBar: AppBar(title: Text(t.signIn)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
+    return AuthLayout(
+      eyebrow: t.greeting,
+      title: t.signInTitle,
+      footer: AuthFooterLink(
+        lead: t.firstTimeHere,
+        action: t.signUp,
+        onPressed: _busy
+            ? null
+            : () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => const RegisterScreen(fromSignIn: true)),
+                ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Center(child: MlinziLogo(width: 220)),
-          const SizedBox(height: AppSpace.lg),
           if (_formError != null) ...[
             ErrorBanner(message: _formError!),
-            const SizedBox(height: AppSpace.md),
+            const SizedBox(height: 14),
           ],
-          AppField(
+          AuthLineField(
             controller: _email,
-            hint: t.email,
+            label: t.email,
+            icon: Icons.mail_outline_rounded,
             keyboardType: TextInputType.emailAddress,
             errorText: _emailError,
           ),
-          const SizedBox(height: AppSpace.sm),
-          AppField(
+          const SizedBox(height: 22),
+          AuthLineField(
             controller: _password,
-            hint: t.password,
+            label: t.password,
+            icon: Icons.lock_outline_rounded,
             obscure: _hide,
             onToggleObscure: () => setState(() => _hide = !_hide),
             errorText: _passwordError,
@@ -81,28 +101,30 @@ class _SignInScreenState extends State<SignInScreen> {
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(t.forgotMock)),
-                );
-              },
-              child: Text(t.forgot, style: const TextStyle(color: AppColors.mutedBlue)),
+              style: TextButton.styleFrom(
+                foregroundColor: p.ink,
+                padding: const EdgeInsets.only(top: 14, bottom: 2),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                textStyle: const TextStyle(
+                  fontFamily: AppTheme.font,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              onPressed: _busy
+                  ? null
+                  : () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => ForgotPasswordScreen(initialEmail: _email.text),
+                        ),
+                      ),
+              child: Text(t.forgot),
             ),
           ),
-          PrimaryButton(label: t.signIn, urgent: true, onPressed: _submit),
-          const SizedBox(height: AppSpace.sm),
-          TextButton(
-            onPressed: () => Navigator.pushReplacement(
-              context,
-              MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
-            ),
-            child: Text(t.noAccount, style: const TextStyle(color: AppColors.mutedBlue)),
-          ),
-          Text(
-            t.mockAuth,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.mutedBlue, fontSize: 12),
-          ),
+          const SizedBox(height: 28),
+          AuthPillButton(label: _busy ? t.loading : t.signIn, onPressed: _busy ? null : _submit),
         ],
       ),
     );

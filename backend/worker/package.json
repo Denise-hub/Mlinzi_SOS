@@ -1,0 +1,14 @@
+{
+  "name": "mlinzi-sos-worker",
+  "private": true,
+  "description": "Mlinzi SOS emergency SMS gateway on Cloudflare Workers (Africa's Talking). Reuses ../functions/src.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --no-warnings test/*.test.js",
+    "dev": "wrangler dev",
+    "deploy": "echo 'Deploy only after Denise approves: npx wrangler deploy' && exit 1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "mlinzi-sos-functions",
+  "private": true,
+  "description": "Mlinzi SOS emergency alert backend: Africa's Talking SMS + USSD",
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "serve": "firebase emulators:start --only functions,firestore,auth",
+    "deploy": "echo 'Deploy needs the Blaze plan and approval: firebase deploy --only functions:mlinzi-sos' && exit 1"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.1.0"
+  }
+}

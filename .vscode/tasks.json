@@ -1,0 +1,414 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Mlinzi: 1 Check environment",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\env_check.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 1b Diagnose AVD files (read-only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\avd_diag.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 1c Diagnose AVD config (read-only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\avd_diag2.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 1d Repair Pixel_7 config files (approved)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\repair_pixel7_config.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 2b Fit emulator window to screen (emulator must be stopped)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\window_fit.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 2 Stop emulator (end frozen processes)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\stop_emulator.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 3 Start Pixel_7 (ANGLE / DirectX)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\start_emulator.ps1",
+        "-Gpu",
+        "angle_indirect"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 3b Start Pixel_7 (host GPU fallback)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\start_emulator.ps1",
+        "-Gpu",
+        "host"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 4 flutter run (terminal: r = hot reload, R = restart, q = quit)",
+      "type": "process",
+      "command": "C:\\Users\\user\\flutter\\bin\\flutter.bat",
+      "args": [
+        "run",
+        "-d",
+        "emulator-5554"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 0 Install Flutter + Dart VS Code extensions",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "code --install-extension Dart-Code.flutter 2>&1 | Tee-Object -FilePath '${workspaceFolder}\\tools\\vscode\\logs\\ext_install.log'; code --list-extensions | Tee-Object -Append -FilePath '${workspaceFolder}\\tools\\vscode\\logs\\ext_install.log'"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 5 Save recent Flutter log (read-only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\flutter_log.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 6 flutter analyze + unit tests",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\analyze_test.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 7 Save Firebase/auth log (read-only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\auth_log.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 8 Diagnose login (read-only, restarts app)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\auth_diag.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 11 Move emulator GPS ~250 m (simulated position only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\geo_step.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 10 SOS trace: copy app DB + logs (read-only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\sos_trace.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mlinzi: 9 Record login/registration log (8 min, read-only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\auth_record.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Git: G1 Stage + check what would be committed (no commit)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\git_prepare.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Git: G2 Commit, merge GitHub, push",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\git_publish.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W0 Check Node.js (read-only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_check.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W1 Install Wrangler + tests + bundle check (free, no account)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_install.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W2 Cloudflare login (opens browser)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_login.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W2b Check login + preview what W4 publishes (read-only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_preview.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W2c Inspect Cloudflare Worker (read-only, secret names only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_inspect.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W3 Run Worker locally + probe (free, no SMS)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_local.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W4 DEPLOY Worker (only after Denise approves)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_deploy.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W5 Secret AT_USERNAME (you type it)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_secret.ps1", "-Name", "AT_USERNAME"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W6 Secret AT_API_KEY (you type it, hidden)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_secret.ps1", "-Name", "AT_API_KEY"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W7 Secret AT_WEBHOOK_TOKEN (you type it)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_secret.ps1", "-Name", "AT_WEBHOOK_TOKEN"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W8 Health check of deployed Worker (read-only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_health.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W9 Live Worker logs, 10 min (read-only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_tail.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: B1 Install Firebase CLI (one time, free)",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "npm install -g firebase-tools && firebase --version"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: B2 Firebase login (opens your browser)",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "firebase login && firebase projects:list"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: B3 npm install + backend tests",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "npm install --no-audit --no-fund && npm test"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\backend\\functions"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: B4 Store Africa's Talking API key as a secret (you type it)",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "firebase functions:secrets:set AT_API_KEY --project mlinzi-sos-goma"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: B5 Store webhook token as a secret (you type it)",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "firebase functions:secrets:set AT_WEBHOOK_TOKEN --project mlinzi-sos-goma"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: B6 DEPLOY functions (only after Denise approves)",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "firebase deploy --only functions:mlinzi-sos --project mlinzi-sos-goma"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: B7 Show function logs",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "firebase functions:log --project mlinzi-sos-goma"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\backend"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

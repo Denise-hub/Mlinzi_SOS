@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../services/sos_queue.dart';
 import '../state/mock_session.dart';
 import '../theme/app_theme.dart';
 import '../widgets/components.dart';
@@ -12,6 +13,7 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final session = context.watch<MockSession>();
     final t = session.t;
     final events = session.audit;
@@ -23,7 +25,7 @@ class HistoryScreen extends StatelessWidget {
           children: [
             Text(t.history, style: Theme.of(context).textTheme.headlineLarge),
             const SizedBox(height: 6),
-            Text(t.simulatedNote, style: const TextStyle(color: AppColors.mutedBlue, fontSize: 12)),
+            Text(t.activityLead, style: TextStyle(color: p.onBgMuted, fontSize: 12)),
             const SizedBox(height: 16),
             Expanded(
               child: events.isEmpty
@@ -40,14 +42,14 @@ class HistoryScreen extends StatelessWidget {
                           child: ListTile(
                             title: Text(event.label),
                             subtitle: Text(
-                              DateFormat('dd/MM/yyyy · HH:mm').format(event.at),
-                              style: const TextStyle(color: AppColors.mutedBlue),
+                              DateFormat('dd/MM/yyyy · HH:mm', t.localeCode).format(event.at),
+                              style: TextStyle(color: p.onBgMuted),
                             ),
                             trailing: alert == null
                                 ? null
                                 : StatusBadge(
                                     status: alert.status,
-                                    label: t.statusLabel(alert.status),
+                                    label: t.alertLabel(alert, endedByUser: SosQueue.isEnded(alert.id)),
                                   ),
                             onTap: alert == null
                                 ? null

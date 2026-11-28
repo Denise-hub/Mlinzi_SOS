@@ -1,0 +1,5 @@
+# Local `wrangler dev` only. Copy to .dev.vars (never committed). Use SANDBOX values here.
+AT_USERNAME=sandbox
+AT_API_KEY=your_sandbox_key
+AT_WEBHOOK_TOKEN=local-test-token
+AT_ENV=sandbox

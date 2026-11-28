@@ -1,0 +1,15 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "mlinzi-sos",
+      "ignore": ["node_modules", "test", ".secret.local", ".env.local", "*.log"]
+    }
+  ],
+  "emulators": {
+    "functions": { "port": 5001, "host": "0.0.0.0" },
+    "firestore": { "port": 8080, "host": "0.0.0.0" },
+    "auth": { "port": 9099, "host": "0.0.0.0" },
+    "ui": { "enabled": true, "port": 4000 }
+  }
+}
