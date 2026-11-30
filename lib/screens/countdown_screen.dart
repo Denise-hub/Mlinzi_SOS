@@ -88,7 +88,9 @@ class _CountdownScreenState extends State<CountdownScreen> {
     final count = session.contacts.length;
     final lead = count == 0
         ? t.countdownNoContacts
-        : SosGateway.enabledInBuild
+        : session.demoActive
+            ? t.countdownDemo(count)
+            : SosGateway.enabledInBuild
             ? t.countdownGateway(count, emulator: session.onEmulator)
             : (_direct == false ? t.countdownLead : t.countdownDirect(count));
     return MlinziBackdrop(

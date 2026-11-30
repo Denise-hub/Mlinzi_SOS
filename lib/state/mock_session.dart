@@ -67,6 +67,18 @@ class MockSession extends ChangeNotifier {
   /// True on the Android emulator (simulated SIM and network).
   bool onEmulator = false;
 
+  /// Demonstration mode (test devices only): an SOS walks through the whole
+  /// flow with clearly labelled demo statuses and never contacts the gateway,
+  /// Africa's Talking or the SIM.
+  bool demoMode = false;
+  bool get demoActive => demoMode && onEmulator;
+
+  Future<void> setDemoMode(bool value) async {
+    demoMode = value;
+    notifyListeners();
+    await AppPrefs.set('demoMode', value);
+  }
+
   /// Internet-gateway state per contact (empty unless the build enables it).
   List<GatewayDelivery> gatewayRows = [];
 
@@ -227,6 +239,7 @@ class MockSession extends ChangeNotifier {
     // The background worker may have sent or recorded receipts while closed.
     await AppPrefs.reload();
     _restoreAttempts(AppPrefs.get('smsAttempts'));
+    demoMode = AppPrefs.get('demoMode') == true;
     alerts = await db.loadAlerts();
     deliveries = await db.loadDeliveries();
     gatewayRows = await db.loadGatewayDeliveries();
@@ -545,7 +558,7 @@ class MockSession extends ChangeNotifier {
     // The user is safe: no SOS may go out late for this alert on any channel.
     await SosQueue.markEnded(id);
     final ended = alerts.where((item) => item.id == id).firstOrNull;
-    if (ended != null) unawaited(SosGateway.cancel(ended));
+    if (ended != null && !ended.simulated) unawaited(SosGateway.cancel(ended));
     await _stopGateway(id, 'ended_by_user');
     _audit(id, t.emergencyEndedEvent);
     await _settleAlert(id);
@@ -584,6 +597,9 @@ class MockSession extends ChangeNotifier {
     double? accuracy,
     required DateTime at,
   }) async {
+    if (alerts.where((a) => a.id == alertId).firstOrNull?.simulated ?? false) {
+      return FollowUpResult(kind: kind, seq: seq, at: at, gateway: 0, sim: 0, notSent: 0, reason: 'demo', emulator: true);
+    }
     final targets = contacts.toList();
     final emulator = await DeviceBridge.isEmulator();
     final taken = <String>{};
@@ -1277,13 +1293,14 @@ class MockSession extends ChangeNotifier {
         existing.status != AlertStatus.failed) {
       return existing;
     }
+    final demo = demoMode && await DeviceBridge.isEmulator();
     var alert = SosAlert(
       id: alertId,
       createdAt: existing?.createdAt ?? DateTime.now(),
       message: body,
       status: AlertStatus.pending,
       location: location,
-      simulated: false,
+      simulated: demo,
       latitude: deviceLat,
       longitude: deviceLon,
       accuracy: _accuracy,
@@ -1294,6 +1311,7 @@ class MockSession extends ChangeNotifier {
     _audit(alert.id, t.activated);
     notifyListeners();
     await db.saveAlert(alert);
+    if (demo) return _dispatchDemo(alert, targets);
     unawaited(DeviceBridge.scheduleSosQueue());
     if (targets.isEmpty) {
       alert = alert.copyWith(status: AlertStatus.failed);
@@ -1742,6 +1760,48 @@ class MockSession extends ChangeNotifier {
     if (handoff.opened) _audit(next.id, t.smsOpened);
     await _commitAlert(next);
     return next;
+  }
+
+  /// Demonstration only: local, clearly labelled rows. No gateway, no SIM, no cloud copy.
+  Future<SosAlert> _dispatchDemo(SosAlert alert, List<TrustedContact> targets) async {
+    Future<void> save(SosAlert a) async {
+      alerts = [a, ...alerts.where((item) => item.id != a.id)];
+      await db.saveAlert(a);
+      notifyListeners();
+    }
+    if (targets.isEmpty) {
+      final failed = alert.copyWith(status: AlertStatus.failed);
+      await save(failed);
+      return failed;
+    }
+    _audit(alert.id, t.demoEvent);
+    AlertDelivery row(TrustedContact c, DeliveryState delivery) => AlertDelivery(
+          id: 'demo-${alert.id}-${c.id}',
+          alertId: alert.id,
+          contactId: c.id,
+          contactName: c.name,
+          phone: c.phone,
+          sendStatus: DeliveryState.submitted,
+          deliveryStatus: delivery,
+          updatedAt: DateTime.now(),
+        );
+    for (final c in targets) {
+      final d = row(c, DeliveryState.unknown);
+      deliveries = [d, ...deliveries.where((item) => item.id != d.id)];
+      await db.saveDelivery(d);
+    }
+    final sent = alert.copyWith(status: AlertStatus.sent);
+    await save(sent);
+    unawaited(Future<void>.delayed(const Duration(seconds: 3), () async {
+      for (final c in targets) {
+        final d = row(c, DeliveryState.delivered);
+        if (!deliveries.any((item) => item.id == d.id)) continue;
+        deliveries = [d, ...deliveries.where((item) => item.id != d.id)];
+        await db.saveDelivery(d);
+      }
+      notifyListeners();
+    }));
+    return sent;
   }
 
   Future<void> _commitAlert(SosAlert alert) async {

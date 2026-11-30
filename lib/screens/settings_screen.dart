@@ -116,6 +116,20 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           ),
         ),
         const SizedBox(height: 22),
+        if (session.onEmulator) ...[
+          SectionHeader(label: t.demoModeTitle),
+          const SizedBox(height: 10),
+          GlassPanel(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: SwitchListTile(
+              value: session.demoMode,
+              onChanged: session.setDemoMode,
+              title: Text(t.demoModeTitle, style: TextStyle(color: p.ink, fontWeight: FontWeight.w600)),
+              subtitle: Text(t.demoModeSubtitle, style: TextStyle(color: p.inkMuted, fontSize: 12, height: 1.4)),
+            ),
+          ),
+          const SizedBox(height: 22),
+        ],
         SectionHeader(label: t.appearance),
         const SizedBox(height: 10),
         GlassPanel(

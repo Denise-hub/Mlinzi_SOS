@@ -2,6 +2,45 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Worker: W6b LIVE API key (password box, live gateway only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\live_key_box.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Sandbox: S2 Sandbox API key (hidden, free check, Sandbox only)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\sandbox_key.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Sandbox: S1 Deploy separate Sandbox gateway",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\sandbox_deploy.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "Mlinzi: 1 Check environment",
       "type": "process",
       "command": "powershell.exe",

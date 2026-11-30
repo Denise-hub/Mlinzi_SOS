@@ -131,7 +131,7 @@ class _AlertStatusScreenState extends State<AlertStatusScreen> {
     }
     final deliveries = session.deliveriesFor(alert.id);
     final gateway = session.gatewayFor(alert.id);
-    final rows = _contactRows(session, deliveries, gateway);
+    final rows = _contactRows(session, deliveries, gateway, demo: alert.simulated);
     final anyQueued = rows.any((r) => r.state == ContactAlertState.queued);
     final simFailed = deliveries.any((d) => d.sendStatus == DeliveryState.failed);
     final live = session.emergencyAlertId == alert.id;
@@ -439,7 +439,7 @@ class _ContactRow {
   final String? callBack;
 }
 
-List<_ContactRow> _contactRows(MockSession session, List<AlertDelivery> sims, List<GatewayDelivery> gateway) {
+List<_ContactRow> _contactRows(MockSession session, List<AlertDelivery> sims, List<GatewayDelivery> gateway, {bool demo = false}) {
   final t = session.t;
   final byContact = {for (final g in gateway) g.contactId: g};
   final out = <_ContactRow>[];
@@ -450,7 +450,8 @@ List<_ContactRow> _contactRows(MockSession session, List<AlertDelivery> sims, Li
         ? t.deliveryLabel(DeliveryState.delivered)
         : (undelivered ? t.deliveryNotDelivered : t.deliveryLabel(d.sendStatus));
     final reason = _plainReason(session, d.error);
-    return '${t.channelSim}: ${reason == null ? label : '$label · $reason'}';
+    final channel = demo ? t.demoChannel : t.channelSim;
+    return '$channel: ${reason == null ? label : '$label · $reason'}';
   }
   String gatewayLine(GatewayDelivery g) {
     final reason = t.gatewayReason(g.reason);
@@ -463,12 +464,12 @@ List<_ContactRow> _contactRows(MockSession session, List<AlertDelivery> sims, Li
     final g = byContact.remove(d.contactId);
     // On the emulator the SIM is simulated: its "sent/delivered" receipts are
     // fake, so they never count and are labelled as not sent.
-    final realSim = session.onEmulator ? null : d;
+    final realSim = session.onEmulator && !demo ? null : d;
     out.add(_ContactRow(
       name: d.contactName,
       phone: d.phone,
       state: contactAlertState(sim: realSim, gateway: g, simCanRetry: realSim != null && session.simCanRetry(d)),
-      simLine: session.onEmulator ? t.emulatorSimLine : simLine(d),
+      simLine: session.onEmulator && !demo ? t.emulatorSimLine : simLine(d),
       gatewayLine: g == null ? null : gatewayLine(g),
       callBack: _callBackLabel(session, session.callBackStatus[d.id]),
     ));
@@ -568,6 +569,7 @@ _Progress _progress(List<AlertDelivery> deliveries, List<GatewayDelivery> gatewa
 
 /// Never says "sent" or "handing over" unless that happened.
 String _heroTitle(S t, SosAlert alert, _Progress progress) {
+  if (alert.simulated) return t.alertLabel(alert, endedByUser: SosQueue.isEnded(alert.id));
   if (alert.status == AlertStatus.cancelled && SosQueue.isEnded(alert.id)) return t.endedTitle;
   if (alert.status != AlertStatus.pending) return t.statusLabel(alert.status);
   return switch (progress) {
@@ -579,6 +581,7 @@ String _heroTitle(S t, SosAlert alert, _Progress progress) {
 
 String _statusNote(MockSession session, SosAlert alert, _Progress progress, List<GatewayDelivery> gateway) {
   final t = session.t;
+  if (alert.simulated && alert.status == AlertStatus.sent) return t.demoNote;
   return switch (alert.status) {
     AlertStatus.composed => t.composerNote,
     AlertStatus.sent => t.simulatedNote,

@@ -18,6 +18,38 @@ export const secret = (value) => String(value || '').trim();
 
 export function atConfigured(env) { return Boolean(secret(env.AT_API_KEY) && secret(env.AT_USERNAME)); }
 
+const mask = (n) => String(n || '').replace(/^(\+?\d{6})\d+(\d{3})$/, '$1***$2');
+
+/** Wraps fetch so every Africa's Talking send leaves an audit line in the Worker log. */
+export function auditedFetch(inner, env, log = (o) => console.log(JSON.stringify(o))) {
+  return async (url, init) => {
+    const started = Date.now();
+    let res;
+    try {
+      res = await inner(url, init);
+    } catch (error) {
+      log({ event: 'at_send', env: env.AT_ENV, ok: false, error: String(error && error.name), ms: Date.now() - started });
+      throw error;
+    }
+    try {
+      const body = await res.clone().text();
+      let recipients = null;
+      let summary = null;
+      try {
+        const data = JSON.parse(body).SMSMessageData || {};
+        summary = data.Message || null;
+        recipients = (data.Recipients || []).map((r) => ({
+          number: mask(r.number), statusCode: r.statusCode, status: r.status, messageId: r.messageId || null, cost: r.cost || null,
+        }));
+      } catch (_) { /* not JSON */ }
+      const from = init && init.body ? new URLSearchParams(String(init.body)).get('from') : null;
+      log({ event: 'at_send', env: env.AT_ENV, http: res.status, from: from || '(account default)', summary,
+        recipients, raw: recipients ? undefined : body.slice(0, 200), ms: Date.now() - started });
+    } catch (_) { /* logging must never break a send */ }
+    return res;
+  };
+}
+
 export function makeAt(env, fetchImpl) {
   return new AtClient({
     username: secret(env.AT_USERNAME),
@@ -25,7 +57,8 @@ export function makeAt(env, fetchImpl) {
     env: env.AT_ENV === 'sandbox' ? 'sandbox' : 'live',
     senderId: env.AT_SENDER_ID || '',
     // Wrapped: Workers refuse fetch() called as a method of another object.
-    fetchImpl: fetchImpl || ((url, init) => fetch(url, init)),
+    // Also logs Africa's Talking's per-number answer (never the key; numbers masked).
+    fetchImpl: auditedFetch(fetchImpl || ((url, init) => fetch(url, init)), env),
     timeoutMs: 15000,
   });
 }

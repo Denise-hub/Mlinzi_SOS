@@ -23,3 +23,24 @@ new_sqlite_classes = ["Gateway"]
 
 [observability]
 enabled = true
+
+# --- Separate Sandbox copy, for tests that must never reach a real phone. ---
+# Deployed only by hand: npx wrangler deploy --env sandbox  (Workers Builds deploys the live one above).
+# It has its own name, URL, Durable Object data and secrets; the live key is never used here.
+# Its only secret: npx wrangler secret put AT_API_KEY --env sandbox   (a SANDBOX key)
+[env.sandbox]
+name = "mlinzi-sos-sandbox"
+workers_dev = true
+
+[env.sandbox.vars]
+FIREBASE_PROJECT_ID = "mlinzi-sos-goma"
+AT_ENV = "sandbox"
+AT_USERNAME = "sandbox"
+AT_SENDER_ID = ""
+
+[[env.sandbox.durable_objects.bindings]]
+name = "GATEWAY"
+class_name = "Gateway"
+
+[env.sandbox.observability]
+enabled = true

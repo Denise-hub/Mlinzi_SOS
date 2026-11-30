@@ -94,6 +94,8 @@ class SosQueue {
   /// native SIM fallback never texts them too.
   Future<List<String>> runOverdue(Map<String, Object?> plan) async {
     if (!SosGateway.enabledInBuild) return const [];
+    // Demonstration mode (test devices only): a background overdue alert sends nothing real.
+    if (AppPrefs.get('demoMode') == true && await DeviceBridge.isEmulator()) return const [];
     final journeyId = plan['journeyId'] as String?;
     final alertId = plan['alertId'] as String? ?? (journeyId == null ? null : 'overdue-$journeyId');
     if (journeyId == null || alertId == null) return const [];

@@ -1,44 +1,66 @@
-# Mlinzi SOS gateway — Cloudflare Workers (free plan)
+# Mlinzi SOS gateway (Cloudflare Workers)
 
-Same job as `backend/functions` (Firebase Cloud Functions, kept untouched), without
-the Google Cloud billing account. The SOS logic in `../functions/src` is reused
-unchanged: SOS processing and duplicate prevention (`sos.js`), location updates and
-the all-clear (`updates.js`), the Africa's Talking client (`at.js`), server-built
-message text (`message.js`), phone formatting (`phone.js`), delivery reports.
+This Worker does the same job as `backend/functions` (Firebase Cloud Functions) without
+needing a Google Cloud billing account. It reuses the SOS logic in `../functions/src`
+unchanged: SOS processing and duplicate prevention (`sos.js`), location updates and the
+all-clear (`updates.js`), the Africa's Talking client (`at.js`), message text (`message.js`),
+phone formatting (`phone.js`) and delivery reports.
 
-| Piece | Where |
+| Part | File |
 |---|---|
-| HTTP + Firebase callable protocol | `src/app.js` (the app keeps using `cloud_functions`, via `httpsCallableFromUrl`) |
-| Firebase ID-token check (RS256, Google keys, aud/iss/exp) | `src/auth.js` (Web Crypto, no service account) |
-| Profile + trusted contacts | `src/firestore.js` — read from the existing Firestore **as the signed-in user**, so the existing security rules still apply |
-| Delivery tracking, duplicate prevention, statuses | `src/sql_store.js` in one SQLite Durable Object (`Gateway`) |
-| Africa's Talking API key, username, webhook token | Cloudflare secrets (never in files) |
+| HTTP and the Firebase callable protocol | `src/app.js` (the app calls it with `httpsCallableFromUrl`) |
+| Firebase ID token check (RS256, Google keys, aud/iss/exp) | `src/auth.js` (Web Crypto, no service account) |
+| Profile and trusted contacts | `src/firestore.js`, read as the signed-in user so the Firestore rules still apply |
+| Delivery tracking, duplicate prevention, statuses | `src/sql_store.js`, in one SQLite Durable Object (`Gateway`) |
+| Audit log of Africa's Talking answers | `src/gateway.js` (numbers masked, never the key) |
+| Africa's Talking API key, username, webhook token | Cloudflare secrets, never in files |
 
-Endpoints: `POST /sendSosAlert`, `POST /sendAlertUpdate`, `POST /sosStatus` (callable,
-`Authorization: Bearer <Firebase ID token>`), `POST /atDeliveryReport?token=<AT_WEBHOOK_TOKEN>`,
-`GET /health` (shows whether it is configured, never the values).
+Endpoints:
 
-Truthful states: `submitted` only when Africa's Talking accepted the message (status 100–102),
-`delivered` only from an Africa's Talking delivery report (`Success`), never moved backwards.
+- `POST /sendSosAlert`, `POST /sendAlertUpdate`, `POST /sosStatus` with
+  `Authorization: Bearer <Firebase ID token>`
+- `POST /atDeliveryReport?token=<AT_WEBHOOK_TOKEN>`
+- `GET /health`, which reports whether the gateway is configured, never the values
+
+A message is marked `submitted` only when Africa's Talking accepts it (status 100 to 102)
+and `delivered` only after a delivery report with `Success`. A status never moves backwards.
+
+## Sandbox copy
+
+`wrangler.toml` also defines `mlinzi-sos-sandbox`, a separate Worker with its own address,
+data and key, which talks to the Africa's Talking Sandbox. It is deployed only by hand:
+
+```powershell
+npx wrangler deploy --env sandbox
+npx wrangler secret put AT_API_KEY --env sandbox
+```
+
+Workers Builds deploys only the live Worker.
 
 ## VS Code tasks (Terminal > Run Task)
-- W0 check Node.js · W1 install Wrangler + tests + bundle check · W3 run locally + probe (no SMS)
-- W2 Cloudflare login (browser) · **W4 deploy (only after approval)**
-- W5/W6/W7 secrets `AT_USERNAME`, `AT_API_KEY`, `AT_WEBHOOK_TOKEN` (you type them; nothing is logged)
-- W8 health check · W9 live logs (10 min)
 
-## App
-`config/gateway.json` → `MLINZI_GATEWAY_URL` (the `https://mlinzi-sos.<subdomain>.workers.dev` address),
-launch config "Mlinzi SOS (debug, Cloudflare gateway)".
+- W0 to W4: Node.js check, Wrangler install and tests, local run, Cloudflare login, deploy
+- W5, W6, W7: the `AT_USERNAME`, `AT_API_KEY` and `AT_WEBHOOK_TOKEN` secrets, typed by you and never logged
+- W6b: replace the live API key through a Windows password box
+- W8 health check, W9 live logs
+- S1, S2: deploy the Sandbox copy and set its key
 
-Africa's Talking dashboard → SMS → Callback URLs → Delivery Reports:
-`https://mlinzi-sos.<subdomain>.workers.dev/atDeliveryReport?token=<AT_WEBHOOK_TOKEN>`
+## App settings
 
-## Free-plan limits (Nov 2026)
-100,000 requests/day, 10 ms CPU per request (network waits not counted), 50 external
-subrequests per request (one SOS uses ~4), Durable Objects SQLite 5 GB. Past a limit,
-requests fail: move to Workers Paid ($5/month) once real users depend on it.
+`config/gateway.json` holds `MLINZI_GATEWAY_URL`, the
+`https://mlinzi-sos.<subdomain>.workers.dev` address. Use the launch configuration
+"Mlinzi SOS (debug, Cloudflare gateway)".
+
+In the Africa's Talking dashboard, under SMS > Callback URLs > Delivery Reports, set
+`https://mlinzi-sos.<subdomain>.workers.dev/atDeliveryReport?token=<AT_WEBHOOK_TOKEN>`.
+
+## Free plan limits (November 2026)
+
+100,000 requests a day, 10 ms of CPU per request (network waits are not counted), 50
+external subrequests per request (one SOS uses about 4) and 5 GB of Durable Object storage.
+Requests fail past these limits; move to Workers Paid ($5 a month) once real users depend on it.
 
 ## Tests
-`npm test` (Node 22): SQLite store via `node:sqlite`, real RSA-signed tokens, fake
-Africa's Talking and Firestore servers. No network, no SMS.
+
+`npm test` (Node 22) uses an SQLite store through `node:sqlite`, real RSA-signed tokens and
+simulated Africa's Talking and Firestore servers. It makes no network calls and sends no SMS.

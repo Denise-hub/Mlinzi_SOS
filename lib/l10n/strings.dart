@@ -113,8 +113,8 @@ class S {
   String get cancelSos => isFr ? 'Annuler le SOS' : 'Cancel SOS';
   String get alertStatus => isFr ? 'Statut de l’alerte' : 'Alert status';
   String get simulatedNote => isFr
-      ? '« Envoyé » : le réseau mobile ou Africa’s Talking a accepté le SMS. « Reçu » : l’opérateur confirme que le téléphone du contact l’a reçu (accusé de livraison).'
-      : '“Sent”: the mobile network or Africa’s Talking accepted the SMS. “Delivered”: the carrier confirms the contact’s phone received it (delivery report).';
+      ? '« Envoyé » : le message a été accepté par le réseau. « Reçu » : le téléphone du contact a confirmé la réception.'
+      : '“Sent” means the network accepted the message. “Delivered” means the contact’s phone confirmed receipt.';
   String get composerNote => isFr
       ? 'L’application SMS est ouverte avec le message. Mlinzi ne l’a pas envoyé. Appuyez sur envoyer dans cette application.'
       : 'The SMS app is open with the message. Mlinzi did not send it. Press send in that app.';
@@ -166,58 +166,77 @@ class S {
         ContactAlertState.failed => isFr ? 'ÉCHEC' : 'FAILED',
         ContactAlertState.stopped => isFr ? 'ARRÊTÉE – NON ENVOYÉE' : 'STOPPED – NOT SENT',
       };
-  String alertLabel(SosAlert alert, {required bool endedByUser}) =>
-      alert.status == AlertStatus.cancelled && endedByUser ? endedTitle : statusLabel(alert.status);
+  String alertLabel(SosAlert alert, {required bool endedByUser}) {
+    final base = alert.status == AlertStatus.cancelled && endedByUser ? endedTitle : statusLabel(alert.status);
+    return alert.simulated ? '$demoTag · $base' : base;
+  }
+  String get demoTag => isFr ? 'Démo' : 'Demo';
+  String get demoModeTitle => isFr ? 'Mode démonstration' : 'Demonstration mode';
+  String get demoModeSubtitle => isFr
+      ? 'Appareil de test uniquement. Le SOS montre le parcours complet sans envoyer de vrai SMS.'
+      : 'Test device only. The SOS shows the full flow without sending any real SMS.';
+  String get demoNote => isFr
+      ? 'Démonstration : voici à quoi ressemble une alerte remise. Aucun vrai SMS n’a été envoyé.'
+      : 'Demonstration: this is how a delivered alert looks. No real SMS was sent.';
+  String get demoChannel => isFr ? 'Démo (aucun vrai SMS)' : 'Demo (no real SMS)';
+  String get demoEvent => isFr ? 'Mode démonstration : aucun SMS envoyé' : 'Demonstration mode: no SMS sent';
+  String countdownDemo(int n) => isFr
+      ? 'Démonstration : le parcours d’envoi à ${n > 1 ? 'vos $n contacts' : 'votre contact'} est simulé. Aucun vrai SMS ne sera envoyé.'
+      : 'Demonstration: sending to ${n > 1 ? 'your $n contacts' : 'your contact'} is simulated. No real SMS will be sent.';
   String get endedTitle => isFr ? 'Terminée par vous' : 'Ended by you';
   String get endedNothingSentNote => isFr
-      ? 'Vous avez terminé l’alerte avant qu’un SMS ne quitte ce téléphone. Rien d’autre ne sera envoyé.'
-      : 'You ended the alert before any SMS left this phone. Nothing more will be sent.';
+      ? 'Vous avez terminé cette alerte avant tout envoi. Aucun autre message ne sera envoyé.'
+      : 'You ended this alert before any message was sent. No further messages will go out.';
   String savedOnPhoneAt(String time) => isFr
-      ? 'Enregistrée sur ce téléphone à $time. Elle reste en mémoire même si l’application se ferme ou si le téléphone redémarre.'
-      : 'Saved on this phone at $time. It stays stored even if the app closes or the phone restarts.';
+      ? 'Enregistrée sur ce téléphone à $time.'
+      : 'Saved on this phone at $time.';
   String get autoRetryNote => isFr
-      ? 'Les envois en attente sont réessayés automatiquement, même application fermée.'
-      : 'Waiting messages are retried automatically, even with the app closed.';
-  String get channelSim => isFr ? 'SMS du téléphone (crédit requis)' : 'Phone SMS (needs credit)';
-  String get channelGateway => isFr ? 'SMS via Mlinzi (internet, gratuit pour vous)' : 'SMS via Mlinzi (internet, free for you)';
+      ? 'Les messages en attente sont renvoyés automatiquement, même lorsque l’application est fermée.'
+      : 'Pending messages are retried automatically, even when the app is closed.';
+  String get channelSim => isFr
+      ? 'SMS depuis ce téléphone'
+      : 'SMS from this phone';
+  String get channelGateway => isFr
+      ? 'Service SMS Mlinzi'
+      : 'Mlinzi SMS service';
   String gatewayStateLabel(GatewayState state) => switch (state) {
-        GatewayState.queued => isFr ? 'en attente' : 'queued',
+        GatewayState.queued => isFr ? 'en attente d’envoi' : 'waiting to send',
         GatewayState.sending => isFr ? 'envoi en cours' : 'sending',
-        GatewayState.submitted => isFr ? 'soumis à l’opérateur' : 'submitted to the network',
+        GatewayState.submitted => isFr ? 'envoyé' : 'sent',
         GatewayState.delivered => isFr ? 'reçu' : 'delivered',
-        GatewayState.failed => isFr ? 'échec' : 'failed',
+        GatewayState.failed => isFr ? 'non envoyé' : 'not sent',
       };
   String? gatewayReason(String? code) => switch (code) {
         null || '' => null,
-        'no_internet' => isFr ? 'pas d’internet, réessai automatique' : 'no internet, will retry',
+        'no_internet' => isFr ? 'pas de connexion internet ; nouvel essai automatique' : 'no internet connection; trying again automatically',
         'not_signed_in' => isFr ? 'connectez-vous pour utiliser la passerelle' : 'sign in to use the gateway',
         'firebase_unavailable' => isFr ? 'service en ligne indisponible' : 'online service unavailable',
-        'gateway_not_deployed' => isFr ? 'passerelle pas encore activée' : 'gateway not activated yet',
-        'gateway_not_configured' => isFr ? 'clé Africa’s Talking pas encore installée (serveur)' : 'Africa’s Talking key not set up yet (server)',
-        'contacts_unavailable' => isFr ? 'contacts illisibles sur le serveur, réessai' : 'server could not read your contacts, retrying',
-        'gateway_unreachable' || 'gateway_timeout' => isFr ? 'serveur injoignable, réessai' : 'server unreachable, retrying',
+        'gateway_not_deployed' => isFr ? 'service de messagerie pas encore disponible' : 'messaging service not available yet',
+        'gateway_not_configured' => isFr ? 'service de messagerie pas encore disponible' : 'messaging service not available yet',
+        'contacts_unavailable' => isFr ? 'contacts momentanément inaccessibles ; nouvel essai' : 'contacts temporarily unavailable; trying again',
+        'gateway_unreachable' || 'gateway_timeout' => isFr ? 'service injoignable ; nouvel essai automatique' : 'service unreachable; trying again automatically',
         'rate_limited' => isFr ? 'trop d’alertes, réessai plus tard' : 'too many alerts, retrying later',
         'no_contacts_on_server' => isFr ? 'contacts pas encore synchronisés' : 'contacts not synced yet',
         'invalid_phone_number' => isFr ? 'numéro invalide' : 'invalid number',
-        'ended_by_user' => isFr ? 'arrêté : vous êtes en sécurité' : 'stopped: you are safe',
+        'ended_by_user' => isFr ? 'arrêté : vous avez indiqué être en sécurité' : 'stopped: you marked yourself as safe',
         'sent_by_phone' => isFr ? 'déjà envoyé par le SMS du téléphone' : 'already sent by phone SMS',
-        'gateway_no_answer' => isFr ? 'pas de réponse du serveur, réessai' : 'no answer from the server, retrying',
+        'gateway_no_answer' => isFr ? 'pas de réponse du service ; nouvel essai' : 'no response from the service; trying again',
         'gateway_off' => isFr ? 'passerelle désactivée dans cette version' : 'gateway off in this build',
-        'gateway_auth_failed' => isFr ? 'clé Africa’s Talking refusée (serveur)' : 'Africa’s Talking key refused (server)',
+        'gateway_auth_failed' => isFr ? 'service de messagerie momentanément indisponible' : 'messaging service temporarily unavailable',
         'user_in_blacklist' => isFr
-            ? 'refusé : ce numéro bloque les SMS promotionnels (*456*9# › 5 › 5 pour les autoriser)'
-            : 'refused: this number blocks promotional SMS (*456*9# › 5 › 5 to allow them)',
+            ? 'non remis : ce numéro n’accepte pas encore les messages du service'
+            : 'not delivered: this number does not yet accept messages from the service',
         'do_not_disturb' => isFr ? 'refusé : numéro en « ne pas déranger »' : 'refused: number is on Do Not Disturb',
         'could_not_route' => isFr ? 'aucun réseau trouvé pour ce numéro' : 'no network route for this number',
         'unsupported_number_type' => isFr ? 'type de numéro non pris en charge' : 'number type not supported',
-        'invalid_sender_id' => isFr ? 'nom d’expéditeur refusé (serveur)' : 'sender name refused (server)',
-        'risk_hold' => isFr ? 'bloqué par Africa’s Talking (vérification du compte)' : 'held by Africa’s Talking (account check)',
-        'rejected_by_gateway' => isFr ? 'refusé par l’opérateur' : 'rejected by the mobile operator',
-        'gateway_internal_error' || 'gateway_error' => isFr ? 'erreur chez Africa’s Talking' : 'Africa’s Talking error',
-        'gateway_insufficient_balance' => isFr ? 'solde Africa’s Talking insuffisant' : 'Africa’s Talking balance too low',
+        'invalid_sender_id' => isFr ? 'service de messagerie momentanément indisponible' : 'messaging service temporarily unavailable',
+        'risk_hold' => isFr ? 'service de messagerie momentanément indisponible' : 'messaging service temporarily unavailable',
+        'rejected_by_gateway' => isFr ? 'refusé par l’opérateur mobile' : 'rejected by the mobile network',
+        'gateway_internal_error' || 'gateway_error' => isFr ? 'erreur du service de messagerie' : 'messaging service error',
+        'gateway_insufficient_balance' => isFr ? 'service de messagerie momentanément indisponible' : 'messaging service temporarily unavailable',
         'gateway_alert_unknown' => isFr ? 'l’alerte n’est pas encore sur le serveur' : 'the alert is not on the server yet',
         'gateway_alert_ended' => isFr ? 'alerte déjà terminée sur le serveur' : 'alert already ended on the server',
-        'emulator_no_sim' => isFr ? 'émulateur : SMS du téléphone non utilisé' : 'emulator: phone SMS not used',
+        'emulator_no_sim' => isFr ? 'pas de carte SIM sur cet appareil' : 'no SIM card on this device',
         'permission' => isFr ? 'autorisation SMS manquante' : 'SMS permission missing',
         'no_sim' => isFr ? 'pas de carte SIM prête' : 'no SIM ready',
         _ when code.startsWith('result_') => isFr ? 'refusé par le réseau mobile' : 'refused by the mobile network',
@@ -225,7 +244,7 @@ class S {
         'expired' => isFr ? 'abandonné après 48 h' : 'given up after 48 h',
         'attempts_exhausted' => isFr ? 'abandonné après 8 essais' : 'given up after 8 tries',
         _ when code.startsWith('report_') => isFr ? 'non remis par l’opérateur' : 'not delivered by the network',
-        _ => isFr ? 'erreur de la passerelle' : 'gateway error',
+        _ => isFr ? 'envoi impossible' : 'could not be sent',
       };
   String get emulatorNoSimEvent => isFr
       ? 'Émulateur : SMS du téléphone non utilisé (carte SIM simulée)'
@@ -234,8 +253,8 @@ class S {
       ? 'SMS du téléphone : non envoyé (émulateur, SIM simulée)'
       : 'Phone SMS: not sent (emulator, simulated SIM)';
   String get emulatorNote => isFr
-      ? 'Émulateur : la carte SIM et le réseau mobile sont simulés. Seul l’envoi via Mlinzi (Africa’s Talking, par internet) atteint de vrais téléphones.'
-      : 'Emulator: the SIM and mobile network are simulated. Only sending via Mlinzi (Africa’s Talking, over the internet) reaches real phones.';
+      ? 'Appareil de test : sans carte SIM, seules les alertes du service SMS Mlinzi peuvent partir.'
+      : 'Test device: there is no SIM card, so alerts can only go out through the Mlinzi SMS service.';
   String get simNeedsCreditHint => isFr
       ? 'Les SMS du téléphone échouent souvent sans crédit ni forfait SMS. Utilisez aussi l’appel gratuit au 112 ci-dessous.'
       : 'Phone SMS often fail without airtime or an SMS bundle. You can also use the free 112 call below.';
@@ -359,11 +378,11 @@ class S {
       : 'A journey is already in progress.';
   /// Failed alert that went through the Mlinzi server: says why, and that nothing was sent.
   String gatewayFailedNote(String? reason) => isFr
-      ? 'Aucun SMS n’est parti${reason == null ? '' : ' : $reason'}. L’alerte reste enregistrée sur ce téléphone.'
-      : 'No SMS was sent${reason == null ? '' : ': $reason'}. The alert is still saved on this phone.';
+      ? 'Votre alerte n’a pas pu être envoyée${reason == null ? '' : ' ($reason)'}. Elle reste enregistrée sur ce téléphone.'
+      : 'Your alert could not be sent${reason == null ? '' : ' ($reason)'}. It remains saved on this phone.';
   String get noContactsSms => isFr
-      ? 'Aucun contact de confiance. L’alerte est enregistrée, aucun SMS n’est parti.'
-      : 'No trusted contacts. The alert is saved and no SMS was sent.';
+      ? 'Aucun contact de confiance enregistré. L’alerte est conservée, mais aucun message n’a été envoyé.'
+      : 'No trusted contacts are saved. The alert is stored, but no message was sent.';
   String countdownDirect(int n) => isFr
       ? 'Sans annulation, le SMS part automatiquement vers ${n > 1 ? 'vos $n contacts' : 'votre contact'} avec votre position (crédit ou forfait SMS requis ; sinon un « Rappelle-moi » gratuit est tenté).'
       : 'Unless you cancel, the SMS is sent automatically to ${n > 1 ? 'your $n contacts' : 'your contact'} with your location (needs airtime or an SMS bundle; otherwise a free “Please Call Me” is tried).';
@@ -371,13 +390,13 @@ class S {
   String countdownGateway(int n, {required bool emulator}) {
     final who = isFr ? (n > 1 ? 'vos $n contacts' : 'votre contact') : (n > 1 ? 'your $n contacts' : 'your contact');
     final simPart = emulator
-        ? (isFr ? ' Émulateur : le SMS du téléphone n’est pas utilisé.' : ' Emulator: phone SMS is not used.')
+        ? (isFr ? ' Appareil de test : pas de SMS depuis ce téléphone.' : ' Test device: SMS from this phone is unavailable.')
         : (isFr
-            ? ' Sans internet, le SMS du téléphone sert de secours (crédit requis).'
-            : ' Without internet, the phone’s own SMS is the fallback (needs airtime).');
+            ? ' Si l’envoi en ligne échoue, l’alerte part par SMS depuis ce téléphone (tarif SMS habituel).'
+            : ' If online sending fails, the alert is sent by SMS from this phone (standard SMS rates apply).');
     return isFr
-        ? 'Sans annulation, l’alerte est envoyée à $who avec votre position via Mlinzi (Africa’s Talking, par internet).$simPart'
-        : 'Unless you cancel, the alert goes to $who with your location via Mlinzi (Africa’s Talking, over the internet).$simPart';
+        ? 'Sans annulation, votre alerte et votre position seront envoyées à $who.$simPart'
+        : 'Unless you cancel, your alert and location will be sent to $who.$simPart';
   }
   String get countdownNoContacts => isFr
       ? 'Aucun contact de confiance : l’alerte sera enregistrée mais aucun SMS ne peut partir. Ajoutez un contact.'
@@ -560,7 +579,9 @@ class S {
   String get sendingAlert => isFr ? 'Envoi de l’alerte…' : 'Sending the alert…';
   String get alertMessageTitle => isFr ? 'Message d’alerte' : 'Alert message';
   String get savedLocallyTitle => isFr ? 'Enregistrée sur ce téléphone' : 'Saved on this phone';
-  String get sendingToServerTitle => isFr ? 'Envoi au serveur' : 'Sending to the server';
+  String get sendingToServerTitle => isFr
+      ? 'Envoi en cours'
+      : 'Sending';
 
   /// Pending, and the phone really handed at least one SMS to Android.
   String get pendingNote => isFr
@@ -569,27 +590,29 @@ class S {
 
   /// Pending, a call to the Mlinzi server is in progress.
   String get gatewaySendingNote => isFr
-      ? 'Envoi en cours au serveur Mlinzi (Africa’s Talking). Aucun SMS n’est encore confirmé.'
-      : 'Sending to the Mlinzi server (Africa’s Talking). No SMS is confirmed yet.';
+      ? 'Envoi de votre alerte en cours…'
+      : 'Sending your alert…';
 
   /// Pending, nothing has left the phone: only saved locally.
   String waitingNote({String? reason, required bool gateway, required bool emulator}) {
     final why = gatewayReason(reason);
-    final head = isFr ? 'Aucun SMS n’a encore quitté ce téléphone.' : 'No SMS has left this phone yet.';
+    final head = isFr ? 'Votre alerte n’a pas encore été envoyée.' : 'Your alert has not been sent yet.';
     final server = !gateway
         ? ''
         : (isFr
-            ? ' L’alerte attend le serveur Mlinzi (Africa’s Talking)${why == null ? '' : ' : $why'}.'
-            : ' The alert is waiting for the Mlinzi server (Africa’s Talking)${why == null ? '' : ': $why'}.');
+            ? ' Nous réessayons automatiquement${why == null ? '' : ' ($why)'}.'
+            : ' We are retrying automatically${why == null ? '' : ' ($why)'}.');
     final retry = reason == 'gateway_not_deployed'
         ? (isFr ? ' Nouvel essai automatique toutes les 15 min.' : ' It is tried again automatically every 15 min.')
         : '';
     final emu = emulator
-        ? (isFr ? ' Émulateur : le SMS du téléphone n’est jamais utilisé.' : ' Emulator: phone SMS is never used.')
+        ? (isFr ? ' Appareil de test : pas de SMS depuis ce téléphone.' : ' Test device: SMS from this phone is unavailable.')
         : '';
     return '$head$server$retry$emu';
   }
-  String get cancelledNote => isFr ? 'Alerte annulée pendant le compte à rebours. Rien n’a été envoyé.' : 'Alert cancelled during the countdown. Nothing was sent.';
+  String get cancelledNote => isFr
+      ? 'Alerte annulée pendant le compte à rebours. Aucun message n’a été envoyé.'
+      : 'Alert cancelled during the countdown. No message was sent.';
   String get retrySending => isFr ? 'Renvoyer aux contacts non joints' : 'Resend to contacts not reached';
   String get sendFailedReason => isFr ? 'pas de réseau mobile ou de carte SIM' : 'no mobile network or SIM';
   String get radioFailedReason => isFr ? 'refusé par le réseau' : 'rejected by the network';
@@ -608,14 +631,14 @@ class S {
   /// Per-route counts of one follow-up, never claiming more than happened.
   String followUpCounts(FollowUpResult r) {
     final parts = <String>[
-      if (r.gateway > 0) isFr ? 'acceptée par Africa’s Talking pour ${r.gateway}' : 'accepted by Africa’s Talking for ${r.gateway}',
-      if (r.sim > 0) isFr ? 'SMS du téléphone remis à Android pour ${r.sim}' : 'phone SMS handed to Android for ${r.sim}',
+      if (r.gateway > 0) isFr ? 'envoyée par le service SMS Mlinzi à ${r.gateway}' : 'sent through the Mlinzi SMS service to ${r.gateway}',
+      if (r.sim > 0) isFr ? 'SMS en cours d’envoi depuis ce téléphone à ${r.sim}' : 'SMS from this phone on its way to ${r.sim}',
       if (r.composerOpened) isFr ? 'application SMS ouverte' : 'SMS app opened',
       if (r.notSent > 0 && !r.composerOpened) isFr ? 'non envoyée à ${r.notSent}' : 'not sent to ${r.notSent}',
     ];
     final why = <String>[
       if (r.notSent > 0 && gatewayReason(r.reason) != null) gatewayReason(r.reason)!,
-      if (r.emulator && r.reason != 'emulator_no_sim') isFr ? 'émulateur : SMS du téléphone non utilisé' : 'emulator: phone SMS not used',
+      if (r.emulator && r.reason != 'emulator_no_sim') isFr ? 'appareil de test : pas de SMS depuis ce téléphone' : 'test device: no SMS from this phone',
     ];
     final text = parts.isEmpty ? (isFr ? 'rien envoyé' : 'nothing sent') : parts.join(' · ');
     return why.isEmpty ? text : '$text (${why.join(' · ')})';

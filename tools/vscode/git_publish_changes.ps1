@@ -12,7 +12,7 @@ if ($diff -match 'atsk_[A-Za-z0-9]{10,}' -or $diff -match '(?i)apiKey\s*[:=]\s*[
 }
 Run 'diff --cached --stat' | Out-Null
 $msg = Get-Content "$PSScriptRoot\commit_message.txt" -Raw
-$tmp = [IO.Path]::GetTempFileName(); Set-Content -Path $tmp -Value $msg -Encoding utf8
+$tmp = [IO.Path]::GetTempFileName(); [IO.File]::WriteAllText($tmp, $msg, (New-Object Text.UTF8Encoding $false))
 Run "commit -F `"$tmp`"" | Out-Null
 Remove-Item $tmp
 Run 'push origin main' | Out-Null

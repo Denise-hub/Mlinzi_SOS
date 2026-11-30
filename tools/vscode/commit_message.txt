@@ -1,15 +1,24 @@
-Trim gateway secrets, honest failure note, close stale alerts, free AT credentials check
+Demo mode, clearer alert wording, gateway audit log and README update
 
-- Gateway: trim AT_USERNAME, AT_API_KEY and AT_WEBHOOK_TOKEN (a stray space or line
-  break makes Africa's Talking answer 401); test added.
-- App: a failed alert sent through the gateway shows the real reason instead of
-  "No trusted contacts"; failed alerts that were never closed get "Close this alert
-  (sends nothing)", which also completes their journey.
-- App: plain wording for Africa's Talking rejections (406 UserInBlacklist with the
-  *456*9# opt-in hint, DND, routing, sender ID, risk hold, operator rejection).
-- Test updated to the short GSM-7 map link format.
-- Tools: W5c free Africa's Talking credentials check (account-info endpoint, no SMS)
-  that stores the values only if accepted; G3/G4 publish tasks; W7 copies on Enter.
+App
+- Demonstration mode for the emulator (Settings). A demo SOS walks through the full flow
+  with every status labelled "Demo" and never calls the gateway, Africa's Talking or the
+  SIM. Background overdue alerts also send nothing in this mode. Real alerts keep their
+  honest statuses: "Sent" and "Delivered" only when the provider confirms them.
+- Plain wording for alert statuses and failure reasons (English and French), without
+  internal terms such as "gateway" or USSD codes.
+- Tests for the demo labels; existing tests updated for the new wording.
+
+Gateway (Cloudflare Worker)
+- Logs Africa's Talking's answer for each number (status, message ID, cost, sender) with
+  the number masked and never the API key.
+- wrangler.toml defines a separate Sandbox Worker, deployed only by hand. Workers Builds
+  still deploys only the live Worker.
+
+Docs and tools
+- README and gateway README rewritten for accuracy, including the current Safaricom
+  limitation (406 UserInBlacklist on the shared sender).
+- VS Code tasks for the Sandbox copy and for replacing the live key through a password box.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01DTuQ3bwro86fubW7Rs3FD3

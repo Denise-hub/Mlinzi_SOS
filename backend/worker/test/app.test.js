@@ -98,3 +98,22 @@ test('secrets with stray whitespace still work (trimmed)', async () => {
   assert.equal(at.apiKey, 'atsk_x');
   assert.equal(atConfigured({ AT_USERNAME: '  ', AT_API_KEY: 'k' }), false);
 });
+
+test('Africa\'s Talking answers are audited with masked numbers and no key', async () => {
+  const { auditedFetch } = await import('../src/gateway.js');
+  const lines = [];
+  const body = JSON.stringify({ SMSMessageData: { Message: 'Sent to 1/1 Total Cost: KES 0.8000', Recipients: [
+    { number: '+254700000101', statusCode: 101, status: 'Success', messageId: 'ATXid_1', cost: 'KES 0.8000' }] } });
+  const f = auditedFetch(async () => new Response(body, { status: 201 }), { AT_ENV: 'sandbox' }, (o) => lines.push(o));
+  const res = await f('https://api.sandbox.africastalking.com/version1/messaging',
+    { method: 'POST', headers: { apiKey: 'secret-key' }, body: 'username=sandbox&to=%2B254700000101&message=x' });
+  assert.equal(await res.text(), body);
+  assert.equal(lines.length, 1);
+  const line = JSON.stringify(lines[0]);
+  assert.ok(line.includes('+254700***101'));
+  assert.ok(!line.includes('secret-key'));
+  assert.equal(lines[0].recipients[0].statusCode, 101);
+  assert.equal(lines[0].recipients[0].messageId, 'ATXid_1');
+  assert.equal(lines[0].from, '(account default)');
+});
+

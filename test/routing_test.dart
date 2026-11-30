@@ -42,22 +42,22 @@ void main() {
       );
       final text = en.followUpEvent(r);
       expect(text, startsWith('Location update #1: not sent to 2'));
-      expect(text, contains('gateway not activated yet'));
-      expect(text, contains('emulator: phone SMS not used'));
+      expect(text, contains('messaging service not available yet'));
+      expect(text, contains('test device: no SMS from this phone'));
       expect(text.toLowerCase(), isNot(contains('accepted')));
       expect(text.toLowerCase(), isNot(contains('handed')));
     });
     test('counts each route separately and never calls a hand-over a delivery', () {
       final r = FollowUpResult(kind: 'safe', seq: 0, at: now, gateway: 1, sim: 1, notSent: 0);
       final text = en.followUpEvent(r);
-      expect(text, contains('accepted by Africa’s Talking for 1'));
-      expect(text, contains('phone SMS handed to Android for 1'));
+      expect(text, contains('sent through the Mlinzi SMS service to 1'));
+      expect(text, contains('SMS from this phone on its way to 1'));
       expect(text.toLowerCase(), isNot(contains('delivered')));
       expect(fr.followUpEvent(r), startsWith('Message « en sécurité » : '));
     });
     test('a saved-only alert says no SMS left the phone', () {
       final note = en.waitingNote(reason: 'gateway_not_deployed', gateway: true, emulator: true);
-      expect(note, startsWith('No SMS has left this phone yet.'));
+      expect(note, startsWith('Your alert has not been sent yet.'));
       expect(note, contains('every 15 min'));
       expect(note.toLowerCase(), isNot(contains('handing')));
       expect(en.alertMessageTitle, 'Alert message');
