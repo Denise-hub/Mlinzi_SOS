@@ -204,6 +204,16 @@ class S {
         'gateway_no_answer' => isFr ? 'pas de réponse du serveur, réessai' : 'no answer from the server, retrying',
         'gateway_off' => isFr ? 'passerelle désactivée dans cette version' : 'gateway off in this build',
         'gateway_auth_failed' => isFr ? 'clé Africa’s Talking refusée (serveur)' : 'Africa’s Talking key refused (server)',
+        'user_in_blacklist' => isFr
+            ? 'refusé : ce numéro bloque les SMS promotionnels (*456*9# › 5 › 5 pour les autoriser)'
+            : 'refused: this number blocks promotional SMS (*456*9# › 5 › 5 to allow them)',
+        'do_not_disturb' => isFr ? 'refusé : numéro en « ne pas déranger »' : 'refused: number is on Do Not Disturb',
+        'could_not_route' => isFr ? 'aucun réseau trouvé pour ce numéro' : 'no network route for this number',
+        'unsupported_number_type' => isFr ? 'type de numéro non pris en charge' : 'number type not supported',
+        'invalid_sender_id' => isFr ? 'nom d’expéditeur refusé (serveur)' : 'sender name refused (server)',
+        'risk_hold' => isFr ? 'bloqué par Africa’s Talking (vérification du compte)' : 'held by Africa’s Talking (account check)',
+        'rejected_by_gateway' => isFr ? 'refusé par l’opérateur' : 'rejected by the mobile operator',
+        'gateway_internal_error' || 'gateway_error' => isFr ? 'erreur chez Africa’s Talking' : 'Africa’s Talking error',
         'gateway_insufficient_balance' => isFr ? 'solde Africa’s Talking insuffisant' : 'Africa’s Talking balance too low',
         'gateway_alert_unknown' => isFr ? 'l’alerte n’est pas encore sur le serveur' : 'the alert is not on the server yet',
         'gateway_alert_ended' => isFr ? 'alerte déjà terminée sur le serveur' : 'alert already ended on the server',
@@ -347,6 +357,10 @@ class S {
   String get journeyAlreadyActive => isFr
       ? 'Un trajet est déjà en cours.'
       : 'A journey is already in progress.';
+  /// Failed alert that went through the Mlinzi server: says why, and that nothing was sent.
+  String gatewayFailedNote(String? reason) => isFr
+      ? 'Aucun SMS n’est parti${reason == null ? '' : ' : $reason'}. L’alerte reste enregistrée sur ce téléphone.'
+      : 'No SMS was sent${reason == null ? '' : ': $reason'}. The alert is still saved on this phone.';
   String get noContactsSms => isFr
       ? 'Aucun contact de confiance. L’alerte est enregistrée, aucun SMS n’est parti.'
       : 'No trusted contacts. The alert is saved and no SMS was sent.';
@@ -613,6 +627,12 @@ class S {
         : (isFr ? 'Mise à jour de position n°${r.seq}' : 'Location update #${r.seq}');
     return '$what${isFr ? ' : ' : ': '}${followUpCounts(r)}';
   }
+  String get closeAlertSilently => isFr ? 'Clore cette alerte (aucun message)' : 'Close this alert (sends nothing)';
+  String get closeAlertBody => isFr
+      ? 'Rien n’a été envoyé pour cette alerte. La clore l’arrête définitivement, sans message à vos contacts, et termine son trajet.'
+      : 'Nothing was sent for this alert. Closing it stops it for good, with no message to your contacts, and ends its journey.';
+  String get closeAlertConfirm => isFr ? 'Clore' : 'Close';
+  String get alertClosed => isFr ? 'Alerte close. Aucun message envoyé.' : 'Alert closed. No message was sent.';
   String get imSafeEnd => isFr ? 'Je suis en sécurité – terminer l’alerte' : 'I am safe – end the alert';
   String get endEmergencyTitle => isFr ? 'Terminer l’alerte ?' : 'End the alert?';
   String get endEmergencyBody => isFr

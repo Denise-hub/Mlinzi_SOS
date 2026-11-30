@@ -524,6 +524,16 @@ class MockSession extends ChangeNotifier {
             d.sendStatus == DeliveryState.pending || (d.sendStatus == DeliveryState.failed && simCanRetry(d)));
   }
 
+  /// A failed alert not yet closed by the user, or whose journey is still open.
+  /// Closing it never sends anything.
+  bool alertClosable(String alertId) {
+    final alert = alerts.where((a) => a.id == alertId).firstOrNull;
+    if (alert == null || SosQueue.isEnded(alertId)) return false;
+    if (alert.status == AlertStatus.failed) return true;
+    final journey = _journey(alert.journeyId);
+    return journey != null && journey.phase != 'completed';
+  }
+
   /// "I am safe": ends an alert. Without [alertId], the live one. Also works
   /// after live sharing has stopped (2 h), so a queued SOS can always be stopped
   /// before it goes out late. With [notifySafe], each contact gets an all-clear.

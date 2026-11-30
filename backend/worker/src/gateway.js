@@ -12,12 +12,16 @@ const { AtClient, reportState } = atModule;
 
 export const CALLS = new Set(['sendSosAlert', 'sendAlertUpdate', 'sosStatus']);
 
-export function atConfigured(env) { return Boolean(env.AT_API_KEY && env.AT_USERNAME); }
+// Secrets are trimmed: a pasted value can carry a space or a line break,
+// which Africa's Talking rejects as invalid authentication (HTTP 401).
+export const secret = (value) => String(value || '').trim();
+
+export function atConfigured(env) { return Boolean(secret(env.AT_API_KEY) && secret(env.AT_USERNAME)); }
 
 export function makeAt(env, fetchImpl) {
   return new AtClient({
-    username: env.AT_USERNAME,
-    apiKey: env.AT_API_KEY,
+    username: secret(env.AT_USERNAME),
+    apiKey: secret(env.AT_API_KEY),
     env: env.AT_ENV === 'sandbox' ? 'sandbox' : 'live',
     senderId: env.AT_SENDER_ID || '',
     // Wrapped: Workers refuse fetch() called as a method of another object.

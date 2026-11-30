@@ -55,13 +55,13 @@ export function createApp({ env, verify, readUser, gateway, log = (o) => console
           ok: true,
           service: 'mlinzi-sos-gateway',
           atEnv: env.AT_ENV === 'sandbox' ? 'sandbox' : 'live',
-          atConfigured: Boolean(env.AT_API_KEY && env.AT_USERNAME),
-          webhookConfigured: Boolean(env.AT_WEBHOOK_TOKEN),
+          atConfigured: Boolean(String(env.AT_API_KEY || '').trim() && String(env.AT_USERNAME || '').trim()),
+          webhookConfigured: Boolean(String(env.AT_WEBHOOK_TOKEN || '').trim()),
         });
       }
 
       if (name === 'atDeliveryReport') {
-        if (request.method !== 'POST' || !sameSecret(url.searchParams.get('token') || '', env.AT_WEBHOOK_TOKEN || '')) {
+        if (request.method !== 'POST' || !sameSecret((url.searchParams.get('token') || '').trim(), String(env.AT_WEBHOOK_TOKEN || '').trim())) {
           return new Response('forbidden', { status: 403 });
         }
         let report;

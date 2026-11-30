@@ -104,3 +104,12 @@ Continue from the existing code. Never recreate the project, redesign the UI, or
 - Implemented: Firebase email sign-in, SQLite storage, up to 3 contacts, SOS (hold, countdown, one SMS per contact, honest delivery status), USSD free call-back, journey monitoring with check-in and overdue SMS, FR/EN, light/dark.
 - Never tested on a real phone with a SIM: real SMS delivery, dual-SIM path, background tracking. The last 15 Nov edits (MlinziBridge.kt, mock_session.dart) have never been run on the Infinix.
 - IMPLEMENTATION.md is dated 8 Nov and does not describe the 14–15 Nov work.
+
+## Cloudflare gateway deployed (28 Nov 2026, 21:12 EAT)
+- Workers Builds: repo Denise-hub/Mlinzi_SOS, branch main, root `backend/worker`, deploy `npx wrangler deploy`. Every push to main redeploys.
+- Live: build 335717da, commit b5117a3, version a5cf3949-5071-4be4-9415-fc6bcfd3306c, URL https://mlinzi-sos.denmaombi.workers.dev
+- Bindings verified in build log: GATEWAY Durable Object, FIREBASE_PROJECT_ID, AT_ENV=live, AT_SENDER_ID="".
+- /health: atConfigured=false, webhookConfigured=false (no secrets yet). Unauthenticated callables → 401, wrong webhook token → 403.
+- config/gateway.json now holds the URL (local; commit with task "Git: G3 Commit gateway URL config, push").
+- Cloud container and device shell cannot reach workers.dev (egress allowlist); test from the built-in browser or the PC.
+- Still to do: secrets W5–W7 (user types them), AT delivery-report URL, in-app SOS test only with the user's approval.

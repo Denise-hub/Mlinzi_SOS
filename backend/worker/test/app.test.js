@@ -88,3 +88,13 @@ test('health shows configuration, never secret values', async () => {
   assert.deepEqual(body, { ok: true, service: 'mlinzi-sos-gateway', atEnv: 'live', atConfigured: true, webhookConfigured: true });
   assert.ok(!JSON.stringify(body).includes(ENV.AT_API_KEY));
 });
+
+test('secrets with stray whitespace still work (trimmed)', async () => {
+  const { makeAt, atConfigured } = await import('../src/gateway.js');
+  const env = { AT_USERNAME: ' myapp\r\n', AT_API_KEY: 'atsk_x\n', AT_ENV: 'live' };
+  assert.equal(atConfigured(env), true);
+  const at = makeAt(env, async () => ({ ok: true, text: async () => '{}' }));
+  assert.equal(at.username, 'myapp');
+  assert.equal(at.apiKey, 'atsk_x');
+  assert.equal(atConfigured({ AT_USERNAME: '  ', AT_API_KEY: 'k' }), false);
+});

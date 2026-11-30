@@ -57,6 +57,27 @@ class _AlertStatusScreenState extends State<AlertStatusScreen> {
     if (mounted) setState(() => _retrying = false);
   }
 
+  /// Closes a failed alert without any message (nothing was sent for it).
+  Future<void> _closeSilently() async {
+    final session = context.read<MockSession>();
+    final t = session.t;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.closeAlertSilently),
+        content: Text(t.closeAlertBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(t.closeAlertConfirm)),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await session.endEmergency(notifySafe: false, alertId: widget.alertId);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.alertClosed)));
+  }
+
   Future<void> _endEmergency() async {
     final session = context.read<MockSession>();
     final t = session.t;
@@ -254,6 +275,15 @@ class _AlertStatusScreenState extends State<AlertStatusScreen> {
               icon: Icons.verified_user_rounded,
               gradient: AppDecor.safeGradient,
               onPressed: _endEmergency,
+            ),
+          ],
+          if (!live && !session.alertStillOpen(alert.id) && session.alertClosable(alert.id)) ...[
+            // A failed alert that was never closed (e.g. an overdue journey):
+            // closing it sends nothing and also completes its journey.
+            const SizedBox(height: 14),
+            SecondaryButton(
+              label: t.closeAlertSilently,
+              onPressed: _closeSilently,
             ),
           ],
           const SizedBox(height: 14),
@@ -562,14 +592,19 @@ String _statusNote(MockSession session, SosAlert alert, _Progress progress, List
           ),
       },
     AlertStatus.cancelled => SosQueue.isEnded(alert.id) ? t.endedNothingSentNote : t.cancelledNote,
-    AlertStatus.failed => _failureNote(session, alert.id),
+    AlertStatus.failed => _failureNote(session, alert.id, gateway),
     AlertStatus.acknowledged => t.simulatedNote,
   };
 }
 
-String _failureNote(MockSession session, String alertId) {
+String _failureNote(MockSession session, String alertId, List<GatewayDelivery> gateway) {
   final t = session.t;
   final deliveries = session.deliveriesFor(alertId);
+  // The gateway handled this alert: report its real reason, never "no contacts".
+  if (gateway.isNotEmpty) {
+    final code = gateway.map((g) => g.reason).whereType<String>().firstOrNull;
+    return t.gatewayFailedNote(t.gatewayReason(code));
+  }
   if (deliveries.isEmpty) return t.noContactsSms;
   return _plainReason(session, deliveries.map((item) => item.error).whereType<String>().firstOrNull) ??
       t.deliveryFailed;

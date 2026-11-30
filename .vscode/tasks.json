@@ -191,14 +191,26 @@
       "label": "Mlinzi: 11 Move emulator GPS ~250 m (simulated position only)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\geo_step.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\geo_step.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Mlinzi: 10 SOS trace: copy app DB + logs (read-only)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\sos_trace.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\sos_trace.ps1"
+      ],
       "problemMatcher": []
     },
     {
@@ -218,98 +230,227 @@
       "label": "Git: G1 Stage + check what would be committed (no commit)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\git_prepare.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\git_prepare.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Git: G2 Commit, merge GitHub, push",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\git_publish.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\git_publish.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Git: G3 Commit gateway URL config, push",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\git_publish_config.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Git: G4 Commit all changes (secret scan), push",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\git_publish_changes.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Worker: W0 Check Node.js (read-only)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_check.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_check.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Worker: W1 Install Wrangler + tests + bundle check (free, no account)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_install.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_install.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Worker: W2 Cloudflare login (opens browser)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_login.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_login.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Worker: W2b Check login + preview what W4 publishes (read-only)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_preview.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_preview.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Worker: W2c Inspect Cloudflare Worker (read-only, secret names only)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_inspect.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_inspect.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Worker: W3 Run Worker locally + probe (free, no SMS)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_local.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_local.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Worker: W4 DEPLOY Worker (only after Denise approves)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_deploy.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_deploy.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Worker: W5c Check AT username+key for free, then store (you type them)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\at_check_store.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Worker: W5 Secret AT_USERNAME (you type it)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_secret.ps1", "-Name", "AT_USERNAME"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_secret.ps1",
+        "-Name",
+        "AT_USERNAME"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Worker: W6 Secret AT_API_KEY (you type it, hidden)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_secret.ps1", "-Name", "AT_API_KEY"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_secret.ps1",
+        "-Name",
+        "AT_API_KEY"
+      ],
       "problemMatcher": []
     },
     {
-      "label": "Worker: W7 Secret AT_WEBHOOK_TOKEN (you type it)",
+      "label": "Worker: W7 Secret AT_WEBHOOK_TOKEN (generated, URL to clipboard)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_secret.ps1", "-Name", "AT_WEBHOOK_TOKEN"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_secret.ps1",
+        "-Name",
+        "AT_WEBHOOK_TOKEN"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Worker: W8 Health check of deployed Worker (read-only)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_health.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_health.ps1"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Worker: W9 Live Worker logs, 10 min (read-only)",
       "type": "process",
       "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\tools\\vscode\\worker_tail.ps1"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\tools\\vscode\\worker_tail.ps1"
+      ],
       "problemMatcher": []
     },
     {

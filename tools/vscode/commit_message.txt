@@ -1,0 +1,15 @@
+Trim gateway secrets, honest failure note, close stale alerts, free AT credentials check
+
+- Gateway: trim AT_USERNAME, AT_API_KEY and AT_WEBHOOK_TOKEN (a stray space or line
+  break makes Africa's Talking answer 401); test added.
+- App: a failed alert sent through the gateway shows the real reason instead of
+  "No trusted contacts"; failed alerts that were never closed get "Close this alert
+  (sends nothing)", which also completes their journey.
+- App: plain wording for Africa's Talking rejections (406 UserInBlacklist with the
+  *456*9# opt-in hint, DND, routing, sender ID, risk hold, operator rejection).
+- Test updated to the short GSM-7 map link format.
+- Tools: W5c free Africa's Talking credentials check (account-info endpoint, no SMS)
+  that stores the values only if accepted; G3/G4 publish tasks; W7 copies on Enter.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DTuQ3bwro86fubW7Rs3FD3

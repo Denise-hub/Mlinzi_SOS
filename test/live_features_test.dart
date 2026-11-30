@@ -75,9 +75,10 @@ void main() {
         accuracy: 12,
         sequence: 3,
       );
-      expect(text, contains('https://maps.google.com/?q=48.8584,2.2945'));
+      // Short, GSM-7-safe link: no "https://", 5 decimals, "+/-" accuracy.
+      expect(text, contains('maps.google.com/?q=48.85840,2.29450'));
       expect(text, contains('3'));
-      expect(text, contains('±12 m'));
+      expect(text, contains('+/-12m'));
     });
 
     test('the all-clear message names the person', () {
